@@ -1,0 +1,15 @@
+.rvd-btn {
+  position: absolute;
+  z-index: 5;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font: 600 13px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+.rvd-btn:hover { background: #ff4500; }
+.rvd-btn[disabled] { cursor: progress; background: rgba(0, 0, 0, 0.75); }
+.rvd-btn.rvd-floating { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; }
