@@ -1,12 +1,21 @@
 // Hidden page: runs merge jobs one at a time and hands the result to the
 // service worker as a blob URL.
-import { buildMp4 } from './mux.js';
+// mux.js is loaded on demand: a static import would stop this listener from
+// registering at all when ffmpeg.wasm (vendor/) is missing, and every merge
+// job would then hang instead of falling back.
+let muxModule = null;
+const loadMux = () => (muxModule ??= import('./mux.js').catch((err) => {
+  muxModule = null;
+  throw err;
+}));
 
 let queue = Promise.resolve();
 
-chrome.runtime.onMessage.addListener((msg) => {
-  if (msg.type !== 'rvd-offscreen-mux') return;
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  if (msg.type !== 'rvd-offscreen-mux') return false;
   queue = queue.then(() => run(msg));
+  sendResponse({ ok: true });
+  return false;
 });
 
 async function run({ jobId, tabId, filename, dashUrl, fallbackUrl }) {
@@ -17,6 +26,7 @@ async function run({ jobId, tabId, filename, dashUrl, fallbackUrl }) {
     chrome.runtime.sendMessage({ type: 'rvd-offscreen-progress', jobId, tabId, text });
   };
   try {
+    const { buildMp4 } = await loadMux();
     const blob = await buildMp4({ dashUrl, fallbackUrl }, report);
     const blobUrl = URL.createObjectURL(blob);
     setTimeout(() => URL.revokeObjectURL(blobUrl), 10 * 60 * 1000);

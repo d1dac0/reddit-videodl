@@ -41,11 +41,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     case 'rvd-mux':
       ensureOffscreen().then(
         () => {
-          chrome.runtime.sendMessage({
-            ...msg,
-            type: 'rvd-offscreen-mux',
-            tabId: sender.tab.id,
-          });
+          chrome.runtime
+            .sendMessage({ ...msg, type: 'rvd-offscreen-mux', tabId: sender.tab.id })
+            .catch((err) =>
+              // Nobody received the job (merge page failed to load): fall back.
+              tell(sender.tab.id, { type: 'rvd-failed', jobId: msg.jobId, error: String(err) }),
+            );
           sendResponse({ ok: true });
         },
         (err) => sendResponse({ ok: false, error: String(err) }),
