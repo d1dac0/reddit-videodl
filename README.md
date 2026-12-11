@@ -8,8 +8,9 @@ A Chrome extension (Manifest V3) with two jobs:
 ## Install
 
 1. Download or clone this repo.
-2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and choose the `reddit-video-downloader` folder.
+2. Run `node scripts/fetch-vendor.mjs` (Node 18 or newer) to download ffmpeg.wasm. See [Video downloads](#video-downloads).
+3. Open `chrome://extensions` and turn on **Developer mode**.
+4. Click **Load unpacked** and choose the `reddit-video-downloader` folder.
 
 ## Filter rules
 
@@ -34,7 +35,9 @@ The default rules are in [`default-rules.js`](reddit-video-downloader/default-ru
 - Otherwise it fetches the separate video and audio streams and merges them with ffmpeg.wasm, without re-encoding.
 - If merging fails, it saves a lower-quality file or the video without sound.
 
-> **Note:** the merge step needs ffmpeg.wasm in `reddit-video-downloader/vendor/` (`vendor/ffmpeg/index.js` from `@ffmpeg/ffmpeg`, and `vendor/core/ffmpeg-core.js` + `ffmpeg-core.wasm` from `@ffmpeg/core`). Those files aren't in this repo yet, so until they're added, downloads use the fallback.
+The merge step needs ffmpeg.wasm in `reddit-video-downloader/vendor/`. That folder is about 31 MB and is not kept in this repo. `node scripts/fetch-vendor.mjs` downloads it from npm (`@ffmpeg/ffmpeg` 0.12.15 and `@ffmpeg/core` 0.12.10) and checks each package against npm's published checksum. Without it, downloads that need merging are saved without sound, and the button shows "Saved (no sound)".
+
+`@ffmpeg/core` is licensed GPL-2.0-or-later, which is separate from this repo's MIT license.
 
 ## License
 
